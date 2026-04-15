@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智能协作平台</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    :root {
+      --dark: #0a0e17;
+      --blue: #4fc3f7;
+      --white: #fff;
+      --gray: #e0e0e0;
+    }
+
+    body {
+      background: var(--dark);
+      color: var(--white);
+    }
+
+    /* 导航栏 */
+    nav {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 900px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(12px);
+      border-radius: 999px;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 999;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .logo {
+      font-weight: 600;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--blue);
+      opacity: 0.8;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+    }
+
+    .nav-links a {
+      color: var(--white);
+      text-decoration: none;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--blue);
+    }
+
+    /* 弹窗样式 */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: #111827;
+      padding: 40px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .modal-content h2 {
+      margin-bottom: 16px;
+      color: var(--blue);
+    }
+
+    .modal-content p {
+      color: var(--gray);
+      margin-bottom: 24px;
+    }
+
+    .close {
+      padding: 10px 20px;
+      background: var(--blue);
+      border: none;
+      border-radius: 12px;
+      color: #000;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 点击打开弹窗 */
+    #demo:target, #feature1:target, #feature2:target, #feature3:target {
+      display: flex;
+    }
+
+    /* 主页面板块 */
+    .section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 24px;
+      text-align: center;
+    }
+
+    #home {
+      background: linear-gradient(to bottom, #0a0e17, #1a2332);
+    }
+
+    #features {
+      background: #0f141f;
+    }
+
+    #pricing {
+      background: #111827;
+    }
+
+    #blog {
+      background: #0a0e17;
+    }
+
+    /* 标题 */
+    .hero h1 {
+      font-size: 48px;
+      background: linear-gradient(to right, #fff, #ccc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 20px;
+    }
+
+    .hero p {
+      color: var(--gray);
+      max-width: 650px;
+      font-size: 18px;
+      line-height: 1.7;
+      margin-bottom: 40px;
+    }
+
+    /* 按钮 */
+    .btn {
+      padding: 14px 32px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+      text-decoration: none;
+      display: inline-block;
+      margin: 6px;
+    }
+
+    .btn-primary {
+      background: var(--white);
+      color: #000;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-4px);
+    }
+
+    /* 功能卡片 */
+    .cards {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 40px;
+    }
+
+    .card {
+      width: 280px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 30px 24px;
+      transition: 0.3s;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      border-color: var(--blue);
+    }
+
+    .card h3 {
+      color: var(--blue);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 32px;
+      margin-bottom: 12px;
+    }
+
+    .section-desc {
+      color: var(--gray);
+      max-width: 600px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width:768px) {
+      .nav-links {
+        gap: 12px;
+        font-size: 14px;
+      }
+      .hero h1 {
+        font-size: 32px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 导航栏（点击跳转到板块） -->
+  <nav>
+    <div class="logo">
+      <div class="logo-icon"></div>
+      <span>NexusMind</span>
+    </div>
+    <div class="nav-links">
+      <a href="#home">首页</a>
+      <a href="#features">功能</a>
+      <a href="#pricing">价格</a>
+      <a href="#blog">博客</a>
+    </div>
+    <a href="#demo" class="btn btn-primary">申请演示</a>
+  </nav>
+
+  <!-- 弹窗：演示弹窗 -->
+  <div id="demo" class="modal">
+    <div class="modal-content">
+      <h2>申请演示</h2>
+      <p>我们会尽快与你联系，为你提供产品演示服务。</p>
+      <a href="#" class="close">关闭</a>
+    </div>
+  </div>
+
+  <!-- 弹窗：功能1 -->
+  <div id="feature1" class="modal">
+    <div class="modal-content">
+      <h2>智能协作</h2>
+      <p>人类与AI协同工作，提升效率与创造力。</p>
+      <a href="#" class="close">关闭</a>
+    </div>
+  </div>
+
+  <!-- 弹窗：功能2 -->
+  <div id="feature2" class="modal">
+    <div class="modal-content">
+      <h2>无代码搭建</h2>
+      <p>无需编程，快速创建AI工作流。</p>
+      <a href="#" class="close">关闭</a>
+    </div>
+  </div>
+
+  <!-- 弹窗：功能3 -->
+  <div id="feature3" class="modal">
+    <div class="modal-content">
+      <h2>云端部署</h2>
+      <p>一键上线，全球访问，无需服务器。</p>
+      <a href="#" class="close">关闭</a>
+    </div>
+  </div>
+
+  <!-- 板块1：首页 -->
+  <section id="home" class="section hero">
+    <h1>人类与AI共创的未来</h1>
+    <p>为智能协作打造的统一工作空间，无需服务器，无需复杂配置，立即开始构建你的AI项目。</p>
+    <div>
+      <a href="#features" class="btn btn-primary">查看功能</a>
+      <a href="#demo" class="btn" style="color:white">申请演示</a>
+    </div>
+  </section>
+
+  <!-- 板块2：功能 -->
+  <section id="features" class="section">
+    <h2 class="section-title">核心功能</h2>
+    <p class="section-desc">我们提供最强大的工具，让你轻松实现人与AI的高效协作。</p>
+
+    <div class="cards">
+      <a href="#feature1" class="card">
+        <h3>智能协作</h3>
+        <p>人类与AI一起思考、一起创作</p>
+      </a>
+      <a href="#feature2" class="card">
+        <h3>无代码搭建</h3>
+        <p>拖拽即可完成复杂流程</p>
+      </a>
+      <a href="#feature3" class="card">
+        <h3>云端部署</h3>
+        <p>一键上线，全球可用</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- 板块3：价格 -->
+  <section id="pricing" class="section">
+    <h2 class="section-title">价格方案</h2>
+    <p class="section-desc">灵活选择，适合个人、团队与企业。</p>
+    <div style="margin-top:30px">
+      <a class="btn btn-primary">免费开始</a>
+    </div>
+  </section>
+
+  <!-- 板块4：博客 -->
+  <section id="blog" class="section">
+    <h2 class="section-title">博客资讯</h2>
+    <p class="section-desc">了解最新的AI趋势、产品更新与教程。</p>
+  </section>
+
+</body>
+</html>
